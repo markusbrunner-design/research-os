@@ -1,0 +1,5 @@
+services:
+  research-os:
+    build: .
+    ports:
+      - "8000:8000"

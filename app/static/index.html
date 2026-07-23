@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+
+<html lang="de">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>Research OS</title>
+<link href="./styles.css" rel="stylesheet"/>
+</head>
+<body>
+<aside>
+<div class="brand">Research OS<small><span data-i18n="app.tagline">Your thinking space</span> · <span id="appVersion">2.0.0</span></small></div><label class="language-picker" for="languageSelect"><span data-i18n="language.label">Sprache</span><select aria-label="Language" id="languageSelect"><option data-i18n="language.de" value="de-DE">Deutsch</option><option data-i18n="language.en" value="en-US">English</option></select></label>
+<nav>
+<button class="active" data-i18n="nav.home" data-view="home">Eingang</button>
+<button data-i18n="library.eyebrow" data-view="library">Meine Bibliothek</button>
+<button data-i18n="search.eyebrow" data-view="search">Textsuche</button>
+<button data-i18n="ai.eyebrow" data-view="ai">KI-Untersuchung</button>
+<button data-i18n="journal.eyebrow" data-view="journal">Forschungsjournal</button>
+<button data-i18n="card.eyebrow" data-view="card">Meine Bibliothekskarte</button>
+</nav>
+<div class="promise" data-i18n="promise.line2"><span data-i18n="promise.line1">Für Menschen gemacht, die ohne technische Hürden forschen möchten.</span><br/><span data-i18n="promise.line2">Große Gedanken verdienen ein gutes Zuhause.</span></div>
+</aside>
+<main>
+<section class="view active" id="home">
+<p class="eyebrow" data-i18n="home.eyebrow">Willkommen zurück</p>
+<h1 data-i18n="home.title" id="welcomeTitle">Was möchtest Du heute verstehen?</h1>
+<p class="lead" data-i18n="home.lead">Deine Bibliothek bewahrt Quellen, zeigt Zusammenhänge und lässt jeden Erkenntnisweg nachvollziehbar.</p>
+<div class="stats" id="stats"></div>
+<div class="actions">
+<button data-i18n="home.add" onclick="showView('library')">Quelle oder Paket hinzufügen</button>
+<button class="secondary" data-i18n="home.search" onclick="showView('search')">Text in meiner Bibliothek finden</button>
+<button class="secondary" data-i18n="home.investigate" onclick="showView('ai')">Eine Frage mit KI untersuchen</button>
+</div>
+</section>
+<section class="view" id="library">
+<p class="eyebrow" data-i18n="library.eyebrow">Meine Bibliothek</p>
+<h1 data-i18n="library.title">Quellen bewahren</h1>
+<div class="two-column">
+<form class="panel featured" id="packageUpload">
+<h2 data-i18n="library.package.title">Wissenspaket öffnen</h2>
+<p class="meta" data-i18n="library.package.desc">Für vorbereitete Sammlungen. RPK oder ZIP auswählen – den Rest erledigt Research OS.</p>
+<label class="drop" id="packageDrop"><input accept=".rpk,.zip,application/zip" id="packageFile" name="file" required="" type="file"/><span data-i18n="library.package.select" id="packageFileLabel">Bibliothekspaket auswählen</span><small data-i18n="library.package.hint">Research Package (.rpk) oder ZIP bis 250 MB</small></label>
+<button data-i18n="library.package.button" id="packageButton">Paket in die Bibliothek aufnehmen</button>
+<div aria-live="polite" class="feedback" hidden="" id="packageStatus"></div>
+</form>
+<form class="panel" id="upload">
+<h2 data-i18n="library.source.title">Einzelne Quelle hinzufügen</h2>
+<input data-i18n-placeholder="library.source.titlePh" name="title" placeholder="Titel (optional)"/>
+<input data-i18n-placeholder="library.source.authorPh" name="author" placeholder="Autor oder Urheber (optional)"/>
+<label class="drop"><input accept=".txt,.md" name="file" required="" type="file"/><span data-i18n="library.source.select">TXT- oder Markdown-Quelle auswählen</span></label>
+<button data-i18n="library.source.button">Quelle hinzufügen</button>
+<p class="status" id="uploadStatus"></p>
+</form>
+</div>
+<div class="cards" id="sources"></div>
+</section>
+<section class="view" id="search">
+<p class="eyebrow" data-i18n="search.eyebrow">Textsuche</p>
+<h1 data-i18n="search.title">Wo kommt dieses Wort vor?</h1>
+<p class="lead" data-i18n="search.lead">Finde Stellen in allen Deinen Dokumenten und in Deinem Forschungsjournal. Die Suche arbeitet direkt auf Deinem Rechner und sucht nach dem eingegebenen Wort oder Wortlaut.</p>
+<form class="search-form" id="textSearchForm">
+<label class="field-label" data-i18n="search.label" for="searchTerm">Wort oder genauer Wortlaut</label>
+<div class="search-line">
+<input data-i18n-placeholder="search.placeholder" id="searchTerm" placeholder="For example: free will" required=""/>
+<button data-i18n="search.button">Textstellen finden</button>
+</div>
+</form>
+<div class="status" id="searchSummary"></div>
+<div class="cards search-results" id="searchResults"></div>
+</section>
+<section class="view" id="ai">
+<p class="eyebrow" data-i18n="ai.eyebrow">KI-Untersuchung</p>
+<h1 data-i18n="ai.title">Eine komplexe Frage durchleuchten</h1>
+<p class="lead" data-i18n="ai.lead">Research OS sendet nichts automatisch an eine KI. Es bereitet Deine Bibliothek und klare Anweisungen so vor, dass Du mit Deiner bevorzugten KI nachvollziehbar arbeiten kannst.</p>
+<div class="ai-steps">
+<section class="panel step-card">
+<div class="step-number">1</div>
+<div>
+<h2 data-i18n="ai.step1.title">Einmalig: Deine Bibliothek bereitstellen</h2>
+<p class="meta" data-i18n="ai.step1.desc">Download and extract the AI workspace. It contains one consolidated TXT file per author, your research journal, a short guide, and the Research Protocol.</p>
+<div class="actions wrap">
+<a class="button-link" data-i18n="ai.download" href="#" id="downloadAiWorkspace">KI-Arbeitsmappe herunterladen</a>
+<button class="secondary" data-i18n="ai.copyProtocol" id="copyMasterPrompt" type="button">Forschungsprotokoll kopieren</button>
+<button class="secondary" data-i18n="ai.open" id="openPreferredAi" type="button">Bevorzugte KI öffnen</button>
+</div>
+<p class="status" id="masterPromptStatus"></p>
+<details class="prompt-preview"><summary data-i18n="ai.preview">Forschungsprotokoll ansehen</summary><textarea id="masterPromptPreview" readonly=""></textarea></details>
+</div>
+</section>
+<section class="panel step-card">
+<div class="step-number">2</div>
+<div>
+<h2 data-i18n="ai.step2.title">Je Frage: Deinen Untersuchungsauftrag erstellen</h2>
+<p class="meta" data-i18n="ai.step2.desc">After the AI has received your files and the Research Protocol, enter only your specific question here.</p>
+<form class="inside-form" id="aiQuestionForm">
+<textarea data-i18n-placeholder="ai.questionPh" id="aiQuestion" placeholder="Zum Beispiel: Wie unterscheiden sich Autor 1 und Autor 2 in ihrer Auffassung von Willensfreiheit?" required=""></textarea>
+<button data-i18n="ai.create">Create research assignment</button>
+</form>
+<div hidden="" id="questionPromptArea">
+<div class="actions wrap">
+<button data-i18n="ai.copyQuestion" id="copyQuestionPrompt" type="button">Copy research assignment</button>
+</div>
+<p class="status" id="questionPromptStatus"></p>
+<textarea class="large-preview" id="questionPromptPreview" readonly=""></textarea>
+</div>
+</div>
+</section>
+</div>
+<div class="gentle-note">
+<strong data-i18n="ai.note.title">Gut zu wissen</strong>
+<p data-i18n="ai.note.text">The ZIP file is only a transport container and must be extracted first.</p>
+</div>
+</section>
+<section class="view" id="journal">
+<p class="eyebrow" data-i18n="journal.eyebrow">Forschungsjournal</p>
+<h1 data-i18n="journal.title">Dein persönlicher Denkraum</h1>
+<form id="journalForm">
+<div class="form-row">
+<label data-i18n="welcome.namePh">Mein Name<input data-i18n-placeholder="journal.namePh" id="journalAuthor" placeholder="Wie soll Dein Name erscheinen?"/></label>
+<label data-i18n="journal.type">Art des Gedankens<select id="thoughtType"><option data-i18n="thought.idea" value="Idee">Idee</option><option data-i18n="thought.observation" value="Beobachtung">Beobachtung</option><option data-i18n="thought.question" value="Frage">Frage</option><option data-i18n="thought.hypothesis" value="Hypothese">Hypothese</option><option data-i18n="thought.insight" value="Erkenntnis">Erkenntnis</option></select></label>
+</div>
+<input data-i18n-placeholder="journal.titlePh" id="journalTitle" placeholder="Titel Deines Gedankens" required=""/>
+<textarea data-i18n-placeholder="journal.contentPh" id="journalContent" placeholder="Gedanke, Hypothese, offene Frage oder Erkenntnis …" required=""></textarea>
+<button data-i18n="journal.save">Im Journal bewahren</button>
+<p class="meta" data-i18n="journal.local">Dein Name wird nur in diesem Browser gespeichert und beim nächsten Gedanken vorausgefüllt.</p>
+</form>
+<div class="panel journal-portability">
+<h2 data-i18n="journal.portability.title">Mein Journal bewahren</h2>
+<p class="meta" data-i18n="journal.portability.desc">Exportiere Dein vollständiges Forschungsjournal als persönliches Research Package. Das Paket kann später wieder in Research OS aufgenommen werden.</p>
+<div class="actions wrap">
+<a class="button-link" data-i18n="journal.export" href="#" id="exportJournalPackage">Journalpaket exportieren</a>
+<label class="button-link secondary file-button" data-i18n="journal.import">Journalpaket importieren<input accept=".rpk,.zip" hidden="" id="journalPackageFile" type="file"/></label>
+</div>
+<p aria-live="polite" class="status" id="journalPackageStatus"></p>
+</div>
+<div class="cards" id="entries"></div>
+</section>
+<section class="view" id="card">
+<p class="eyebrow" data-i18n="card.eyebrow">Meine Bibliothekskarte</p>
+<h1 data-i18n="welcome.title">Wie möchtest Du hier genannt werden?</h1>
+<form class="panel narrow" id="profileForm">
+<label data-i18n="welcome.namePh">Mein Name<input data-i18n-placeholder="card.namePh" id="profileName" maxlength="120" placeholder="Zum Beispiel: Markus"/></label>
+<label data-i18n="card.role">Rolle oder Tätigkeit <span class="meta" data-i18n="common.optional">(optional)</span><input data-i18n-placeholder="card.rolePh" id="profileRole" maxlength="120" placeholder="Zum Beispiel: Autor, Forscherin, Leser"/></label>
+<label data-i18n="card.motto">Persönlicher Leitsatz <span class="meta" data-i18n="common.optional">(optional)</span><textarea data-i18n-placeholder="card.mottoPh" id="profileMotto" maxlength="300" placeholder="Ein Satz, der Dich beim Forschen begleitet"></textarea></label>
+<div class="profile-divider"></div>
+<h2 data-i18n="welcome.ai">Meine bevorzugte KI</h2>
+<p class="meta" data-i18n="card.ai.desc">Research OS öffnet nur die gewählte Internetseite. Dateien und Prompts werden niemals automatisch übertragen.</p>
+<label data-i18n="card.ai.select">KI auswählen
+        <select id="profileAiProvider">
+<option data-i18n="ai.none" value="none">Keine Verknüpfung</option>
+<option value="chatgpt">ChatGPT</option>
+<option value="gemini">Gemini</option>
+<option value="claude">Claude</option>
+<option value="copilot">Microsoft Copilot</option>
+<option value="perplexity">Perplexity</option>
+<option data-i18n="ai.custom" value="custom">Andere KI</option>
+</select>
+</label>
+<label data-i18n="card.ai.url" hidden="" id="customAiUrlRow">Gespeicherte Internetadresse
+        <input id="profileAiUrl" placeholder="https://…" type="url"/>
+<span class="meta" data-i18n="card.ai.urlHelp">Die tatsächlich verwendete Adresse wird zusammen mit Deiner Auswahl lokal gespeichert und hier beim nächsten Besuch wieder vollständig angezeigt.</span>
+</label>
+<button data-i18n="card.save">Bibliothekskarte speichern</button>
+<p class="status" id="profileStatus"></p>
+</form>
+<p class="meta privacy-note" data-i18n="card.privacy">Diese Angaben bleiben im lokalen Speicher Deines Browsers. Es wird kein Benutzerkonto angelegt und nichts an einen Server im Internet gesendet.</p>
+</section>
+</main>
+<dialog id="reader"><button class="close" onclick="reader.close()">×</button><div id="readerContent"></div></dialog>
+<dialog id="firstWelcome">
+<div class="welcome-card">
+<p class="eyebrow" data-i18n="welcome.eyebrow">Willkommen in Deiner Bibliothek</p>
+<h1 data-i18n="welcome.title">Wie möchtest Du hier genannt werden?</h1>
+<p class="lead" data-i18n="welcome.lead">Your name, language, and preferred AI are enough. Everything remains in this browser.</p>
+<input data-i18n-placeholder="welcome.namePh" id="firstName" maxlength="120" placeholder="Mein Name"/><label class="first-ai-label" data-i18n="language.label" for="firstLanguage">Sprache<select id="firstLanguage"><option data-i18n="language.de" value="de-DE">Deutsch</option><option data-i18n="language.en" value="en-US">English</option></select></label>
+<label class="first-ai-label" data-i18n="welcome.ai">Meine bevorzugte KI
+      <select id="firstAiProvider">
+<option value="chatgpt">ChatGPT</option>
+<option value="gemini">Gemini</option>
+<option value="claude">Claude</option>
+<option value="copilot">Microsoft Copilot</option>
+<option value="perplexity">Perplexity</option>
+<option data-i18n="ai.none" value="none">Keine Verknüpfung</option>
+<option data-i18n="ai.custom" value="custom">Andere KI</option>
+</select>
+</label>
+<input data-i18n-placeholder="card.ai.urlPh" hidden="" id="firstAiUrl" placeholder="Research assistant web address" type="url"/>
+<div class="actions"><button data-i18n="welcome.enter" id="saveFirstName">Bibliothek betreten</button><button class="secondary" data-i18n="welcome.later" id="skipFirstName">Später</button></div>
+</div>
+</dialog>
+<script src="/static/app.js?v=1.1.1"></script>
+<script src="./app.js"></script>
+</body>
+</html>
