@@ -2,7 +2,7 @@
 
 Research OS is a local-first research workspace for source libraries, exact text search, AI-assisted investigation, and a personal research journal.
 
-Version 2.0.0 implements Research OS Foundation 1.0 and uses one identical application in every environment.
+Version 2.0.0 implements Research OS Foundation 2.0.0 and uses one identical application in every environment.
 
 ## One Application
 
@@ -50,6 +50,8 @@ Research OS 2.0 supports Research OS Package Standard 1.0:
 package/
 ├── manifest.json
 ├── sources.json
+├── relations.json
+├── citations.json
 └── data/
 ```
 
@@ -60,3 +62,8 @@ Public and private packages use the same format. Private packages remain local u
 The general package standard and permanent project constitution live only in `research-os-foundation`. This application implements that standard; it does not duplicate the Foundation repository.
 
 > Research OS grows through knowledge, not through architecture.
+
+
+## Platform Freeze
+
+Research OS Community Edition 2.0.0 is the final frozen application release. Future work belongs in Research OS Packages. Corrections may address defects, security, compatibility, performance, or documentation without changing the architecture.

@@ -1,0 +1,14 @@
+# Research OS Platform Freeze
+
+**Application release:** 2.0.0  
+**Foundation release:** 2.0.0  
+**Package format:** 1.0  
+**Freeze date:** 2026-07-23
+
+Research OS is complete and frozen.
+
+Its permanent responsibility is limited to generic package management, validation, search, source access, AI workspace support, journal functions, and settings.
+
+Research OS contains no concrete knowledge and no package-specific behavior. All knowledge belongs to Research OS Packages.
+
+No future change may introduce a new architecture, product layer, content-specific rule, or package-specific branch. Permitted corrections are limited to defects, security, compatibility, performance, and documentation corrections that preserve the frozen model.

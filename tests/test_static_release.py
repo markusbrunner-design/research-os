@@ -22,5 +22,5 @@ def test_one_application_no_platform_branches():
 
 def test_foundation_package_fields_supported():
     js=(STATIC/'app.js').read_text(encoding='utf-8')
-    for value in ['manifest.json','sources.json','format_version','visibility']:
+    for value in ['manifest.json','sources.json','relations.json','citations.json','format_version','visibility']:
         assert value in js

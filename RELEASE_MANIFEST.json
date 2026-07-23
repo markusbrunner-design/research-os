@@ -12,5 +12,7 @@
     "GitHub Pages",
     "local static server"
   ],
-  "one_application": true
+  "one_application": true,
+  "foundation_release": "2.0.0",
+  "status": "final-frozen"
 }

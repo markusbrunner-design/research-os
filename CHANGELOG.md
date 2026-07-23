@@ -4,7 +4,7 @@
 
 ### Changed
 
-- Rebuilt the application on Research OS Foundation 1.0.
+- Rebuilt the application on Research OS Foundation 2.0.0.
 - Replaced server-side library and journal persistence with browser-local IndexedDB.
 - Unified local operation and GitHub Pages into one identical static application.
 - Replaced API-dependent package import, text search, journal, and export workflows with browser-native implementations.
@@ -17,6 +17,12 @@
 - Browser-local ZIP/RPK import and export.
 - Client-side AI workspace generation.
 - Capability-based startup and operation errors.
+
+### Final Freeze
+
+- Aligned application metadata and documentation with Research OS Foundation 2.0.0.
+- Added canonical `relations.json` and `citations.json` to journal package export.
+- Declared Research OS 2.0.0 final and frozen.
 
 ### Privacy
 
