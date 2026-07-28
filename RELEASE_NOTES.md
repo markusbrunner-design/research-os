@@ -1,12 +1,9 @@
-# Research OS Community Edition 2.0.0
+# Research OS Community Edition 2.0.1
 
-Research OS 2.0 is the first release based on Research OS Foundation 2.0.0.
+This is a narrowly scoped bugfix release of the frozen Research OS 2.0 application.
 
-Its defining change is simple: the GitHub Pages demo and the locally started application are no longer separate concepts. They are the same application and use the same files.
+The AI workspace protocol now contains a mandatory AUTHOR-FIDELITY MODE. When a user asks for a named author's opinion, teaching, interpretation, argument, or style, the AI is instructed to reconstruct that author's position from that author's supplied primary sources without silently replacing or blending it with standard, majority, orthodox, external, or other authors' views.
 
-Libraries, exact text search, the research journal, profile settings, package import, journal export, and AI workspace export all operate locally in the browser.
+The package import and AI workspace export path now also preserves Research OS source IDs, package IDs, and original package paths. This makes the exported corpus more traceable and supports the citation requirements already present in the protocol.
 
-No library is bundled with the application. Knowledge is installed through independent Research OS packages.
-
-
-This release is the final frozen Research OS application release. Future development focuses on Research OS Packages.
+Research OS Foundation remains at 2.0.0 and Package Format remains at 1.0. No architecture, storage model, product layer, or package standard was changed.

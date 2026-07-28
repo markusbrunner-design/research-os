@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.0.1 — 2026-07-28
+
+### Fixed
+
+- Added an explicit AUTHOR-FIDELITY MODE to both Research Protocol language versions.
+- Prevented named-author answers from being silently blended with majority, orthodox, external, or other authors' views.
+- Added a specific rule for Scripture-only responses: the requested author's documented interpretation remains controlling even when only Bible references are shown.
+- Preserved Research OS source IDs, package IDs, and original package paths during package import and AI workspace export.
+- Reinforced author fidelity in the generated question prompt.
+
+### Compatibility
+
+- No change to Research OS Foundation 2.0.0.
+- No change to Package Format 1.0.
+- No database migration or new application architecture.
+- Existing imported records remain usable; durable source identifiers are populated on future package imports.
+
 ## 2.0.0 — 2026-07-23
 
 ### Changed

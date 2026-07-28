@@ -24,3 +24,21 @@ def test_foundation_package_fields_supported():
     js=(STATIC/'app.js').read_text(encoding='utf-8')
     for value in ['manifest.json','sources.json','relations.json','citations.json','format_version','visibility']:
         assert value in js
+
+
+def test_author_fidelity_protocol_is_mandatory_in_both_locales():
+    for locale in ['de-DE','en-US']:
+        text=(STATIC/'assets'/f'research-protocol.{locale}.txt').read_text(encoding='utf-8')
+        assert 'AUTORENTREUE-MODUS' in text or 'AUTHOR-FIDELITY MODE' in text
+        assert 'standard' in text.lower()
+        assert 'other author' in text.lower() or 'anderer autor' in text.lower() or 'anderen autor' in text.lower()
+
+def test_ai_workspace_preserves_research_os_source_identity():
+    js=(STATIC/'app.js').read_text(encoding='utf-8')
+    for value in ['sourceId','packageId','sourcePath','Research OS Source ID','Package ID','Original package path']:
+        assert value in js
+
+def test_question_prompt_reinforces_author_fidelity():
+    js=(STATIC/'app.js').read_text(encoding='utf-8')
+    assert 'activate AUTHOR-FIDELITY MODE' in js
+    assert 'do not replace, harmonize, or blend' in js
