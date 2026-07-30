@@ -45,3 +45,7 @@
 
 - Libraries and journal entries remain in the current browser profile.
 - Research OS sends no source or journal data automatically.
+
+## 2.0.2
+- Added optional recursive data JSON import support.
+- Existing TXT/MD package handling unchanged.
