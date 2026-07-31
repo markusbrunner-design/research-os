@@ -5,7 +5,7 @@ from fastapi.staticfiles import StaticFiles
 
 BASE = Path(__file__).resolve().parent
 STATIC = BASE / "static"
-app = FastAPI(title="Research OS", version="2.0.2", docs_url=None, redoc_url=None)
+app = FastAPI(title="Research OS", version="2.0.3", docs_url=None, redoc_url=None)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 @app.get("/")

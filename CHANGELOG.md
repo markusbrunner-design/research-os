@@ -1,5 +1,15 @@
 # Changelog
 
+# Research OS Community Edition 2.0.3
+
+## Changes
+
+- Kept the v2.0.2 directory structure unchanged.
+- Added JSON export support as an extension of the existing export workflow.
+- Existing TXT/MD exports remain unchanged.
+- Existing packages remain compatible.
+- Application version is centralized as 2.0.3.
+
 ## 2.0.1 — 2026-07-28
 
 ### Fixed
@@ -46,6 +56,6 @@
 - Libraries and journal entries remain in the current browser profile.
 - Research OS sends no source or journal data automatically.
 
-## 2.0.2
+## 2.0.3
 - Added optional recursive data JSON import support.
 - Existing TXT/MD package handling unchanged.

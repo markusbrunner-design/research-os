@@ -1,0 +1,11 @@
+{
+  "version": "2.0.3",
+  "recursive_data_export": true,
+  "supported_extensions": [
+    ".txt",
+    ".md",
+    ".json"
+  ],
+  "legacy_compatibility": true,
+  "migration_required": false
+}
