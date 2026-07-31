@@ -66,4 +66,4 @@ The general package standard and permanent project constitution live only in `re
 
 ## Platform Freeze
 
-Research OS Community Edition 2.0.1 is the final frozen application release. Future work belongs in Research OS Packages. Corrections may address defects, security, compatibility, performance, or documentation without changing the architecture.
+Research OS Community Edition 2.0.4 is the final frozen application release. Future work belongs in Research OS Packages. Corrections may address defects, security, compatibility, performance, or documentation without changing the architecture.

@@ -1,6 +1,6 @@
-const APP_VERSION = '2.0.1';
+const APP_VERSION = '2.0.4';
 const DB_NAME = 'research-os';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const LOCALE_KEY = 'researchos.locale';
 const PROFILE_KEY = 'researchos.profile';
 const SUPPORTED_LOCALES = ['de-DE', 'en-US'];
@@ -78,6 +78,7 @@ function openDatabase() {
         store.createIndex('sha256','sha256',{unique:true});
       }
       if(!db.objectStoreNames.contains('journal')) db.createObjectStore('journal',{keyPath:'id',autoIncrement:true});
+      if(!db.objectStoreNames.contains('knowledge')) db.createObjectStore('knowledge',{keyPath:'id',autoIncrement:true});
     };
     request.onsuccess=()=>resolve(request.result);
   });
@@ -208,7 +209,32 @@ async function loadJournal(){const entries=(await idbAll('journal')).sort((a,b)=
 async function loadMasterPrompt(force=false){if(masterPrompt&&!force)return;try{const r=await fetch(`./assets/research-protocol.${currentLocale}.txt?v=${APP_VERSION}`);if(!r.ok)throw new Error('Research Protocol could not be loaded.');masterPrompt=await r.text();$('#masterPromptPreview').value=masterPrompt}catch(e){$('#masterPromptStatus').textContent=e.message}}
 function makeQuestionPrompt(q){return `${masterPrompt.trim()}\n\n---\n\nRESEARCH QUESTION\n${q.trim()}\n\nUse only the supplied Research OS workspace files as the knowledge base. If the question asks for a named author's view, activate AUTHOR-FIDELITY MODE: reconstruct that author's position only from that author's supplied primary sources; do not replace, harmonize, or blend it with standard, majority, orthodox, external, or other authors' views unless the user explicitly requests comparison or external context. Separate directly supported findings from interpretation and cite source, work, Research OS source ID, section, and page markers whenever available.`}
 async function copyText(text,preview,status,success){if(!text)return;try{await navigator.clipboard.writeText(text);status.textContent=success}catch{preview.focus();preview.select();status.textContent=t('clipboard.failed')}}
-async function exportAiWorkspace(){const [sources,journal]=await Promise.all([idbAll('sources'),idbAll('journal')]);const files={};const groups=new Map();for(const s of sources){const key=s.author||t('common.unknownCreator');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(s)}for(const [author,list] of groups){const safe=author.replace(/[^A-Za-z0-9._-]+/g,'_')||'unknown';files[`library/${safe}.txt`]=list.map(s=>`# ${s.title}\nAuthor: ${s.author||''}\nResearch OS Source ID: ${s.sourceId||''}\nPackage ID: ${s.packageId||''}\nPackage: ${s.packageName||''}\nOriginal package path: ${s.sourcePath||s.filename||''}\nVisibility: ${s.visibility}\n\n${s.content}`).join('\n\n============================================================\n\n')}files['journal/research-journal.txt']=journal.map(e=>`# ${e.title}\nType: ${e.thoughtType}\nAuthor: ${e.author||''}\nDate: ${e.createdAt}\n\n${e.content}`).join('\n\n---\n\n');files['RESEARCH_PROTOCOL.txt']=masterPrompt;files['README.txt']='Research OS AI Workspace\n\nExtract this ZIP and upload the relevant files together with the Research Protocol to your preferred AI. Research OS sends no data automatically.';downloadBlob(createZip(files),'research-os-ai-workspace.zip')}
+async function exportAiWorkspace(){
+const [sources,journal,knowledge]=await Promise.all([
+  idbAll('sources'),
+  idbAll('journal'),
+  idbAll('knowledge').catch(()=>[])
+]);
+const files={};
+const groups=new Map();
+
+for(const s of sources){
+ const key=s.author||t('common.unknownCreator');
+ if(!groups.has(key))groups.set(key,[]);
+ groups.get(key).push(s);
+}
+for(const [author,list] of groups){
+ const safe=author.replace(/[^A-Za-z0-9._-]+/g,'_')||'unknown';
+ files[`library/${safe}.txt`]=list.map(s=>`# ${s.title}\nAuthor: ${s.author||''}\nResearch OS Source ID: ${s.sourceId||''}\nPackage ID: ${s.packageId||''}\n\n${s.content}`).join('\n\n============================================================\n\n');
+}
+files['journal/research-journal.txt']=journal.map(e=>`# ${e.title}\nType: ${e.thoughtType}\n\n${e.content}`).join('\n\n---\n\n');
+if(knowledge.length){
+ files['knowledge/knowledge.json']=JSON.stringify(knowledge,null,2);
+}
+files['RESEARCH_PROTOCOL.txt']=masterPrompt;
+files['README.txt']='Research OS AI Workspace v2.0.4 with JSON knowledge export.';
+downloadBlob(createZip(files),'research-os-ai-workspace.zip')
+}
 async function exportJournal(){const journal=await idbAll('journal');const manifest={format:'research-os-package',format_version:'1.0',id:'personal.research-journal',name:'Personal Research Journal',version:'1.0.0',visibility:'private',default_language:currentLocale.split('-')[0],description:'A private Research OS journal package.'};const sources=[];const files={'manifest.json':JSON.stringify(manifest,null,2)};journal.forEach((e,i)=>{const path=`data/journal-${String(i+1).padStart(4,'0')}.txt`;files[path]=`Title: ${e.title}\nType: ${e.thoughtType}\nAuthor: ${e.author||''}\nCreated: ${e.createdAt}\n\n${e.content}`;sources.push({id:`journal-${i+1}`,title:e.title,path,language:currentLocale.split('-')[0],author:e.author||'',notes:`thought_type=${e.thoughtType}; created_at=${e.createdAt}`})});files['sources.json']=JSON.stringify(sources,null,2);files['relations.json']='[]';files['citations.json']=JSON.stringify({schema_version:'1.0',anchors:[]},null,2);downloadBlob(createZip(files),'research-os-journal.rpk')}
 async function importJournalPackage(file){const files=await readZip(await file.arrayBuffer());let imported=0;for(const [path,bytes] of files){if(!/data\/journal-.*\.txt$/i.test(path))continue;const text=decodeUtf8(bytes);const [header,...body]=text.split(/\n\n/);const fields={};for(const line of header.split('\n')){const i=line.indexOf(':');if(i>0)fields[line.slice(0,i).trim().toLowerCase()]=line.slice(i+1).trim()}await idbAdd('journal',{title:fields.title||readableTitle(path),thoughtType:fields.type||'Idea',author:fields.author||'',createdAt:fields.created||new Date().toISOString(),content:body.join('\n\n')});imported++}return imported}
 

@@ -1,4 +1,4 @@
-# Research OS Community Edition 2.0.1
+# Research OS Community Edition 2.0.4
 
 This is a narrowly scoped bugfix release of the frozen Research OS 2.0 application.
 

@@ -1,13 +1,13 @@
 # Research OS Platform Freeze
 
-**Application release:** 2.0.1  
+**Application release:** 2.0.4  
 **Foundation release:** 2.0.0  
 **Package format:** 1.0  
 **Freeze date:** 2026-07-23
 
-**Bugfix release:** 2.0.1 — 2026-07-28
+**Bugfix release:** 2.0.4 — 2026-07-28
 
-Version 2.0.1 is a narrowly scoped correctness and compatibility correction. It does not alter the frozen architecture, package format, storage model, or product scope. It strengthens author-faithful AI export instructions and preserves package source identifiers in exported AI workspaces.
+Version 2.0.4 is a narrowly scoped correctness and compatibility correction. It does not alter the frozen architecture, package format, storage model, or product scope. It strengthens author-faithful AI export instructions and preserves package source identifiers in exported AI workspaces.
 
 Research OS is complete and frozen.
 

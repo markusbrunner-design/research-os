@@ -1,6 +1,6 @@
 {
   "name": "Research OS Community Edition",
-  "version": "2.0.1",
+  "version": "2.0.4",
   "foundation_format": "1.0",
   "release_date": "2026-07-28",
   "entrypoint": "app/static/index.html",
