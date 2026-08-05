@@ -1,5 +1,15 @@
 # Changelog
 
+# Research OS Community Edition 2.1.0
+
+## Changes
+
+- Added full JSON source import (single-file upload and inside RPK/ZIP packages under `data/`).
+- JSON sources are parsed, stored in IndexedDB alongside TXT/MD sources, and flattened into searchable passages so the full-text search covers JSON content too.
+- The library reader shows JSON sources as formatted JSON.
+- Export (AI workspace) writes JSON sources back out as `.json` files, while TXT/MD sources keep their existing combined `.txt` export.
+- Package metadata files (manifest.json, sources.json, relations.json, citations.json, source_hashes.json, etc.) are still excluded from import as content sources.
+
 # Research OS Community Edition 2.0.4
 
 ## Changes

@@ -1,4 +1,4 @@
-const APP_VERSION = '2.0.4';
+const APP_VERSION = '2.1.0';
 const DB_NAME = 'research-os';
 const DB_VERSION = 2;
 const LOCALE_KEY = 'researchos.locale';
@@ -138,6 +138,24 @@ function chunkText(text,target=6000) {
 function humanize(value) { return String(value||'').replace(/[_-]+/g,' ').replace(/\s+/g,' ').trim().replace(/\b\w/g,c=>c.toUpperCase()); }
 function readableTitle(filename) { return humanize(filename.replace(/\.[^.]+$/,'').replace(/^[A-Z]?\d+[a-z]?[_-]+/i,'')) || filename; }
 
+function flattenJson(value, path='') {
+  const lines=[];
+  function walk(v,p) {
+    if(v===null||typeof v!=='object') { lines.push(`${p}: ${v}`); return; }
+    if(Array.isArray(v)) {
+      if(!v.length) { lines.push(`${p}: []`); return; }
+      v.forEach((item,i)=>walk(item, p?`${p}[${i}]`:`[${i}]`));
+      return;
+    }
+    const keys=Object.keys(v);
+    if(!keys.length) { lines.push(`${p}: {}`); return; }
+    for(const k of keys) walk(v[k], p?`${p}.${k}`:k);
+  }
+  walk(value,path);
+  return lines;
+}
+function jsonToSearchableText(value) { return flattenJson(value).join('\n\n'); }
+
 function readProfile(){ try{return JSON.parse(localStorage.getItem(PROFILE_KEY)||'{}')}catch{return{}} }
 function saveProfile(profile){ localStorage.setItem(PROFILE_KEY,JSON.stringify(profile)); applyProfile(); }
 function applyProfile(){
@@ -162,13 +180,24 @@ async function refreshCurrentView(){ const active=$('.view.active')?.id; if(acti
 window.showView=showView;
 
 async function loadStats(){ const [sources,journal]=await Promise.all([idbAll('sources'),idbAll('journal')]); const passages=sources.reduce((n,s)=>n+(s.passages?.length||0),0); $('#stats').innerHTML=[[t('stats.sources'),sources.length],[t('stats.passages'),passages],[t('stats.thoughts'),journal.length]].map(x=>`<div class="stat"><b>${x[1]}</b><span>${x[0]}</span></div>`).join(''); }
-async function loadSources(){ const sources=(await idbAll('sources')).sort((a,b)=>a.title.localeCompare(b.title)); $('#sources').innerHTML=sources.length?sources.map(s=>`<article class="card"><h3>${esc(s.title)}</h3><div class="meta">${esc(s.author||t('common.unknownCreator'))} · ${s.passages.length} ${t('common.passages')}${s.packageName?` · ${t('common.package')}: ${esc(s.packageName)}`:''} · <span class="visibility-badge">${t(s.visibility==='public'?'library.visibility.public':'library.visibility.private')}</span></div><button type="button" data-source-id="${s.id}">Quelle lesen</button></article>`).join(''):`<p class="meta">${t('common.noSources')}</p>`; $('#sources').querySelectorAll('[data-source-id]').forEach(b=>b.addEventListener('click',()=>openSource(b.dataset.sourceId))); }
+async function loadSources(){ const sources=(await idbAll('sources')).sort((a,b)=>a.title.localeCompare(b.title)); $('#sources').innerHTML=sources.length?sources.map(s=>`<article class="card"><h3>${esc(s.title)}</h3><div class="meta">${esc(s.author||t('common.unknownCreator'))} · ${s.passages.length} ${t('common.passages')}${s.packageName?` · ${t('common.package')}: ${esc(s.packageName)}`:''} · <span class="visibility-badge">${t(s.visibility==='public'?'library.visibility.public':'library.visibility.private')}</span>${s.format==='json'?` · <span class="visibility-badge">${t('common.formatJson')}</span>`:''}</div><button type="button" data-source-id="${s.id}">Quelle lesen</button></article>`).join(''):`<p class="meta">${t('common.noSources')}</p>`; $('#sources').querySelectorAll('[data-source-id]').forEach(b=>b.addEventListener('click',()=>openSource(b.dataset.sourceId))); }
 
 async function importSourceRecord({filename,bytes,title='',author='',sourceId='',packageId='',sourcePath='',packageName='',visibility='private'}) {
-  if(!/\.(txt|md)$/i.test(filename)) throw new Error('Only UTF-8 TXT and Markdown files are supported.');
+  if(!/\.(txt|md|json)$/i.test(filename)) throw new Error('Only UTF-8 TXT, Markdown, and JSON files are supported.');
   const hash=await sha256(bytes); const existing=await sourceByHash(hash); if(existing)return {duplicate:true,title:existing.title,passages:0};
-  const content=decodeUtf8(bytes); const passages=chunkText(content); if(!passages.length)throw new Error('The source contains no readable text.');
-  const id=await idbAdd('sources',{title:title.trim()||readableTitle(filename),author:author.trim(),sourceId:String(sourceId||'').trim(),packageId:String(packageId||'').trim(),sourcePath:String(sourcePath||filename).trim(),filename,sha256:hash,packageName:packageName.trim(),visibility:visibility==='public'?'public':'private',content,passages,createdAt:new Date().toISOString()});
+  const isJson=/\.json$/i.test(filename);
+  const rawText=decodeUtf8(bytes);
+  let content, format='text', jsonData=null;
+  if(isJson) {
+    try { jsonData=JSON.parse(rawText); } catch { throw new Error('The selected JSON file is not valid JSON.'); }
+    content=JSON.stringify(jsonData,null,2);
+    format='json';
+  } else {
+    content=rawText;
+  }
+  const searchableText=isJson?jsonToSearchableText(jsonData):content;
+  const passages=chunkText(searchableText); if(!passages.length)throw new Error('The source contains no readable text.');
+  const id=await idbAdd('sources',{title:title.trim()||readableTitle(filename),author:author.trim(),sourceId:String(sourceId||'').trim(),packageId:String(packageId||'').trim(),sourcePath:String(sourcePath||filename).trim(),filename,sha256:hash,packageName:packageName.trim(),visibility:visibility==='public'?'public':'private',format,content,passages,createdAt:new Date().toISOString()});
   return {id,duplicate:false,title:title.trim()||readableTitle(filename),passages:passages.length};
 }
 
@@ -187,8 +216,14 @@ async function importPackageFile(file){
   let sourceList=[]; const sb=find('sources.json')||[...files.entries()].find(([k])=>k.toLowerCase().endsWith('/sources.json'))?.[1]; if(sb){try{sourceList=JSON.parse(decodeUtf8(sb));if(!Array.isArray(sourceList))sourceList=[]}catch{throw new Error('sources.json is not valid JSON or UTF-8.')}} else if(Array.isArray(manifest.sources)) sourceList=manifest.sources;
   const meta=new Map(); for(const s of sourceList){if(s&&typeof s==='object'&&s.path){meta.set(String(s.path).replace(/^\.\//,''),s);meta.set(String(s.path).split('/').pop(),s)}}
   const visibility=manifest.visibility==='public'?'public':'private'; const packageName=manifest.name||file.name.replace(/\.(zip|rpk)$/i,''); const packageId=String(manifest.id||'').trim(); let imported=0,duplicates=0,skipped=0,passages=0,errors=[];
-  for(const [path,bytes] of files){if(!/\.(txt|md)$/i.test(path)||/(^|\/)(readme|license)[^/]*$/i.test(path))continue; const m=meta.get(path)||meta.get(path.split('/').pop())||{}; try{const r=await importSourceRecord({filename:path.split('/').pop(),bytes,title:m.title||'',author:m.author||manifest.author||manifest.creator||'',sourceId:m.id||'',packageId,sourcePath:path,packageName,visibility}); if(r.duplicate)duplicates++; else{imported++;passages+=r.passages}}catch(e){skipped++;if(errors.length<5)errors.push(`${path}: ${e.message}`)}}
-  if(!imported&&!duplicates&&!skipped)throw new Error('No UTF-8 TXT or Markdown sources were found in this package.'); return {package:packageName,visibility,imported,duplicates,skipped,passages,errors};
+  const PACKAGE_METADATA_JSON=/(^|\/)(manifest|sources|relations|citations|source_hashes|editorial_history|integration_log|planned_sources)\.json$/i;
+  for(const [path,bytes] of files){
+    const lower=path.toLowerCase();
+    const isTxtMd=/\.(txt|md)$/i.test(path)&&!/(^|\/)(readme|license)[^/]*$/i.test(path);
+    const isDataJson=/\.json$/i.test(path)&&(lower.startsWith('data/')||lower.includes('/data/'))&&!PACKAGE_METADATA_JSON.test(path);
+    if(!isTxtMd&&!isDataJson)continue;
+    const m=meta.get(path)||meta.get(path.split('/').pop())||{}; try{const r=await importSourceRecord({filename:path.split('/').pop(),bytes,title:m.title||'',author:m.author||manifest.author||manifest.creator||'',sourceId:m.id||'',packageId,sourcePath:path,packageName,visibility}); if(r.duplicate)duplicates++; else{imported++;passages+=r.passages}}catch(e){skipped++;if(errors.length<5)errors.push(`${path}: ${e.message}`)}}
+  if(!imported&&!duplicates&&!skipped)throw new Error('No UTF-8 TXT, Markdown, or JSON sources were found in this package.'); return {package:packageName,visibility,imported,duplicates,skipped,passages,errors};
 }
 
 function crc32(bytes){let c=0xffffffff;for(const b of bytes){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0)}return(c^0xffffffff)>>>0}
@@ -202,7 +237,7 @@ function formatDate(value){if(!value)return'';const d=new Date(value);return Num
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function highlightText(text,q){const safe=esc(text);if(!q)return safe;const e=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');return safe.replace(new RegExp(`(${e})`,'gi'),'<mark>$1</mark>')}
 
-async function openSource(id,passagePosition){const s=await idbGet('sources',id);if(!s)return;$('#readerContent').innerHTML=`<p class="eyebrow">${t('common.originalSource')}</p><h1>${esc(s.title)}</h1><p class="meta">${esc(s.author||t('common.unknownCreator'))}</p>`+s.passages.map(p=>`<section id="p${p.position}" class="passage"><div class="meta">${t('common.section')} ${p.position}${p.heading?' · '+esc(p.heading):''}</div>${esc(p.content).replaceAll('\n','<br>')}</section>`).join('');reader.showModal();if(passagePosition)setTimeout(()=>$('#p'+passagePosition)?.scrollIntoView({behavior:'smooth'}),100)}
+async function openSource(id,passagePosition){const s=await idbGet('sources',id);if(!s)return;const header=`<p class="eyebrow">${t('common.originalSource')}</p><h1>${esc(s.title)}</h1><p class="meta">${esc(s.author||t('common.unknownCreator'))}</p>`;if(s.format==='json'){$('#readerContent').innerHTML=header+`<pre class="json-view">${esc(s.content)}</pre>`}else{$('#readerContent').innerHTML=header+s.passages.map(p=>`<section id="p${p.position}" class="passage"><div class="meta">${t('common.section')} ${p.position}${p.heading?' · '+esc(p.heading):''}</div>${esc(p.content).replaceAll('\n','<br>')}</section>`).join('')}reader.showModal();if(passagePosition)setTimeout(()=>$('#p'+passagePosition)?.scrollIntoView({behavior:'smooth'}),100)}
 
 async function loadJournal(){const entries=(await idbAll('journal')).sort((a,b)=>b.createdAt.localeCompare(a.createdAt));$('#entries').innerHTML=entries.length?entries.map(e=>`<article class="card"><div class="tag">${esc(e.thoughtType||t('thought.idea'))}</div><h3>${esc(e.title)}</h3><div class="meta">${esc(e.author||t('common.unknownName'))} · ${formatDate(e.createdAt)}</div><p>${esc(e.content).replaceAll('\n','<br>')}</p></article>`).join(''):`<p class="meta">${t('common.noJournal')}</p>`}
 
@@ -220,19 +255,23 @@ const groups=new Map();
 
 for(const s of sources){
  const key=s.author||t('common.unknownCreator');
- if(!groups.has(key))groups.set(key,[]);
- groups.get(key).push(s);
+ if(!groups.has(key))groups.set(key,{text:[],json:[]});
+ groups.get(key)[s.format==='json'?'json':'text'].push(s);
 }
-for(const [author,list] of groups){
+for(const [author,g] of groups){
  const safe=author.replace(/[^A-Za-z0-9._-]+/g,'_')||'unknown';
- files[`library/${safe}.txt`]=list.map(s=>`# ${s.title}\nAuthor: ${s.author||''}\nResearch OS Source ID: ${s.sourceId||''}\nPackage ID: ${s.packageId||''}\n\n${s.content}`).join('\n\n============================================================\n\n');
+ if(g.text.length) files[`library/${safe}.txt`]=g.text.map(s=>`# ${s.title}\nAuthor: ${s.author||''}\nResearch OS Source ID: ${s.sourceId||''}\nPackage ID: ${s.packageId||''}\nOriginal package path: ${s.sourcePath||''}\n\n${s.content}`).join('\n\n============================================================\n\n');
+ g.json.forEach((s,i)=>{
+  const name=(s.title||`source-${i+1}`).replace(/[^A-Za-z0-9._-]+/g,'_')||`source-${i+1}`;
+  files[`library/${safe}/${name}.json`]=s.content;
+ });
 }
 files['journal/research-journal.txt']=journal.map(e=>`# ${e.title}\nType: ${e.thoughtType}\n\n${e.content}`).join('\n\n---\n\n');
 if(knowledge.length){
  files['knowledge/knowledge.json']=JSON.stringify(knowledge,null,2);
 }
 files['RESEARCH_PROTOCOL.txt']=masterPrompt;
-files['README.txt']='Research OS AI Workspace v2.0.4 with JSON knowledge export.';
+files['README.txt']='Research OS AI Workspace v2.1.0 with JSON source and knowledge export.';
 downloadBlob(createZip(files),'research-os-ai-workspace.zip')
 }
 async function exportJournal(){const journal=await idbAll('journal');const manifest={format:'research-os-package',format_version:'1.0',id:'personal.research-journal',name:'Personal Research Journal',version:'1.0.0',visibility:'private',default_language:currentLocale.split('-')[0],description:'A private Research OS journal package.'};const sources=[];const files={'manifest.json':JSON.stringify(manifest,null,2)};journal.forEach((e,i)=>{const path=`data/journal-${String(i+1).padStart(4,'0')}.txt`;files[path]=`Title: ${e.title}\nType: ${e.thoughtType}\nAuthor: ${e.author||''}\nCreated: ${e.createdAt}\n\n${e.content}`;sources.push({id:`journal-${i+1}`,title:e.title,path,language:currentLocale.split('-')[0],author:e.author||'',notes:`thought_type=${e.thoughtType}; created_at=${e.createdAt}`})});files['sources.json']=JSON.stringify(sources,null,2);files['relations.json']='[]';files['citations.json']=JSON.stringify({schema_version:'1.0',anchors:[]},null,2);downloadBlob(createZip(files),'research-os-journal.rpk')}

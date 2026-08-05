@@ -112,6 +112,7 @@
     "common.package": "Package",
     "common.thought": "Thought",
     "common.originalSource": "Original source",
+    "common.formatJson": "JSON",
     "common.seconds": "{count} sec.",
     "common.selectedFile": "Selected file: {name}",
     "network.unreachable": "Research OS is currently unavailable. Check whether the start window is still open, then reload the page.",
