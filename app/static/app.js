@@ -1,4 +1,4 @@
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.1.1';
 const DB_NAME = 'research-os';
 const DB_VERSION = 2;
 const LOCALE_KEY = 'researchos.locale';
@@ -301,6 +301,7 @@ function bindEvents(){
 
 async function initialize(){
   if(!capabilities.indexedDB) throw new Error('IndexedDB is required.');
+  if($('#appVersion')) $('#appVersion').textContent=APP_VERSION;
   await openDatabase(); bindEvents(); await loadLocale(currentLocale); applyProfile(); await loadStats();
   const p=$('#firstAiProvider').value,f=$('#firstAiUrl');f.hidden=p==='none';
   if(!readProfile().name) firstWelcome.showModal();

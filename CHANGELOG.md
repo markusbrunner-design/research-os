@@ -1,5 +1,12 @@
 # Changelog
 
+# Research OS Community Edition 2.1.1
+
+## Fixed
+
+- The visible app version in the sidebar is now populated from the single `APP_VERSION` constant in `app.js` instead of a hardcoded string in `index.html`, so it no longer needs manual adjustment on every release.
+- Removed a duplicate, hardcoded `<script>` tag that loaded `app.js` twice with a stale cache-busting version.
+
 # Research OS Community Edition 2.1.0
 
 ## Changes
